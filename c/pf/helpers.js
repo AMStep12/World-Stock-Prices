@@ -33,6 +33,35 @@ window.__size = async () => {
   al[1].click(); await sleep(400); al[3].click(); await sleep(500);
   return inp.value;
 };
+const setField = async (label, val) => {
+  const w = [...document.querySelectorAll('*')].find(e => e.childElementCount === 0 && e.textContent.trim() === label);
+  if (!w) return 'nolabel ' + label;
+  const inp = w.parentElement.querySelector('input');
+  inp.focus(); inp.select && inp.select();
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inp, String(val));
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  inp.blur(); inp.dispatchEvent(new Event('blur', { bubbles: true }));
+  await sleep(600);
+  return inp.value;
+};
+window.__setField = setField;
+// chest logo: width w inches, left/top in % of print area
+window.__chest = async (bin, newName, w, left, top) => {
+  for (let k = 0; k < 3; k++) { if (window.__delLayer('') !== 'deleted') break; await sleep(700); }
+  const inp = document.querySelector('input[type=file]');
+  if (!inp) return 'NO UPLOAD INPUT';
+  const f = await window.__cg(bin, newName);
+  const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  for (let i = 0; i < 40; i++) { await sleep(500); if (window.__layers().includes(newName)) break; }
+  await sleep(1500);
+  const a = await setField('Width', w);
+  const b = await setField('Position left', left);
+  const c = await setField('Position top', top);
+  return 'layers=' + window.__layers().join(',') + ' w=' + a + ' l=' + b + ' t=' + c;
+};
 // delete any existing AZ layer(s) in the current design, upload new one, size it
 window.__swap = async (bin, newName) => {
   for (let k = 0; k < 3; k++) { if (window.__delLayer('') !== 'deleted') break; await sleep(700); }
