@@ -75,8 +75,8 @@ window.__swap = async (bin, newName) => {
   const w = await window.__size();
   return 'layers=' + window.__layers().join(',') + ' width=' + w;
 };
-window.__fill = async (county) => {
-  const kit = await fetch(BASE + 'kit.json', { cache: 'no-store' }).then(r => r.json());
+window.__fill = async (county, kf) => {
+  const kit = await fetch(BASE + (kf || 'kit.json'), { cache: 'no-store' }).then(r => r.json());
   const L = kit.find(e => e.county === county);
   if (!L) return 'no county';
   const setv = (el, v) => { const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('blur', { bubbles: true })); };
